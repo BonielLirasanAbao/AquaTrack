@@ -42,13 +42,13 @@ const db = getFirestore(app);
 // SETTINGS
 const ADMIN_EMAIL = "abaoriccijane@gmail.com";
 
-const REFILL_PRICE = 35;
+const REFILL_PRICE = 30;
 const NEW_GALLON_PRICE = 200;
 
 const DELIVERY_FEES = {
-  Lagonglong: 35,
-  Salay: 40,
-  Balingasag: 40,
+  Lagonglong: 5,
+  Salay: 10,
+  Balingasag: 10,
   Custom: null
 };
 
