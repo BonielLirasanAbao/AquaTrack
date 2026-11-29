@@ -1,68 +1,212 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>AquaTrack Rider</title>
 
+  <title>AquaTrack | Rider Portal</title>
+
+  <!-- MAIN AND RIDER CSS -->
   <link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="rider.css">
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="rider.css">
 
-  <style>
-    .rider-container {
-      max-width: 480px;
-      margin: 30px auto;
-      padding: 20px;
-    }
-
-    #rider-map {
-      height: 300px;
-      width: 100%;
-      border-radius: 12px;
-      margin-top: 15px;
-    }
-  </style>
+  <!-- LEAFLET MAP CSS -->
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+  >
 </head>
+
 <body>
 
   <div class="rider-container">
-    <h1>AquaTrack Rider</h1>
-    <p>Rider Delivery Portal</p>
 
-    <div id="rider-login">
-      <input id="rider-email" type="email" placeholder="Rider email">
-      <input id="rider-password" type="password" placeholder="Password">
+    <!-- HEADER -->
+    <header class="rider-header">
+      <h1>💧 AquaTrack</h1>
+      <p>Rider Delivery Portal</p>
+    </header>
 
-      <button id="rider-login-btn">Login</button>
-    </div>
 
-    <div id="rider-dashboard" style="display:none">
-      <p id="rider-welcome"></p>
+    <!-- RIDER LOGIN -->
+    <section id="rider-login">
 
-      
-      <div id="rider-orders">
-        <p>Loading delivery orders...</p>
+      <div class="rider-avatar">
+        🚚
       </div>
 
+      <h2>Rider Login</h2>
 
-      <button id="start-rider-gps" style="display:none">
-        Start Sharing Location
+      <p>
+        Sign in to access your assigned deliveries.
+      </p>
+
+      <input
+        id="rider-email"
+        type="email"
+        placeholder="Enter your email"
+        autocomplete="username"
+      >
+
+      <input
+        id="rider-password"
+        type="password"
+        placeholder="Enter your password"
+        autocomplete="current-password"
+      >
+
+      <button
+        id="rider-login-btn"
+        class="rider-primary-btn"
+        type="button"
+      >
+        Login to Dashboard
       </button>
 
-      <button id="stop-rider-gps" style="display:none">
-        Stop Sharing Location
+    </section>
+
+
+    <!-- RIDER DASHBOARD -->
+    <main id="rider-dashboard" style="display:none">
+
+      <!-- RIDER PROFILE -->
+      <section class="rider-profile">
+
+        <div class="rider-avatar">
+          👨‍✈️
+        </div>
+
+        <div>
+          <h2 id="rider-welcome">
+            Welcome, Rider!
+          </h2>
+
+          <p>
+            AquaTrack Delivery Team
+          </p>
+        </div>
+
+      </section>
+
+
+      <!-- DELIVERY SUMMARY -->
+      <section class="rider-summary">
+
+        <div class="rider-summary-card">
+          <span>Assigned Deliveries</span>
+          <strong id="assigned-count">0</strong>
+        </div>
+
+        <div class="rider-summary-card">
+          <span>Pending Deliveries</span>
+          <strong id="pending-count">0</strong>
+        </div>
+
+        <div class="rider-summary-card">
+          <span>Completed Deliveries</span>
+          <strong id="completed-count">0</strong>
+        </div>
+
+      </section>
+
+
+      <!-- ASSIGNED ORDERS -->
+      <section class="rider-section">
+
+        <h2>📦 My Assigned Orders</h2>
+
+        <p>
+          View the customer information and delivery
+          destinations assigned to you.
+        </p>
+
+        <div id="rider-orders">
+          Loading assigned orders...
+        </div>
+
+      </section>
+
+
+      <!-- CUSTOMER LOCATION MAP -->
+      <section class="rider-section">
+
+        <h2>📍 Customer GPS Location</h2>
+
+        <p>
+          Select an assigned order and view its pinned
+          customer location on the map.
+        </p>
+
+        <div id="rider-map"></div>
+
+      </section>
+
+
+      <!-- DELIVERY CONTROLS -->
+      <section class="rider-section">
+
+        <h2>🚚 Delivery Controls</h2>
+
+        <p>
+          Delivery status controls will be available
+          once we connect the rider delivery actions.
+        </p>
+
+      </section>
+
+
+      <!-- RIDER GPS CONTROLS -->
+      <section class="rider-section">
+
+        <h2>📡 Live GPS Sharing</h2>
+
+        <div class="rider-gps-panel">
+
+          <p id="rider-status">
+            Not sharing location.
+          </p>
+
+          <button
+            id="start-rider-gps"
+            class="rider-primary-btn"
+            type="button"
+            style="display:none"
+          >
+            Start Sharing Location
+          </button>
+
+          <button
+            id="stop-rider-gps"
+            class="rider-secondary-btn"
+            type="button"
+            style="display:none"
+          >
+            Stop Sharing Location
+          </button>
+
+        </div>
+
+      </section>
+
+
+      <!-- LOGOUT -->
+      <button
+        id="rider-logout"
+        type="button"
+      >
+        Logout
       </button>
 
-      <p id="rider-status">Not sharing location.</p>
+    </main>
 
-      <div id="rider-map"></div>
-
-      <button id="rider-logout">Logout</button>
-    </div>
   </div>
 
+
+  <!-- LEAFLET MAP JAVASCRIPT -->
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <!-- RIDER APPLICATION JAVASCRIPT -->
   <script type="module" src="rider.js"></script>
 
 </body>
