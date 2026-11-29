@@ -193,6 +193,97 @@ function getOrderValues() {
   };
 }
 
+
+/* CUSTOMER GPS LOCATION PIN */
+let customerMap = null;
+let customerMarker = null;
+
+const pinLocationButton = document.getElementById("pin-customer-location");
+const customerLocationStatus = document.getElementById("customer-location-status");
+const customerLocationMap = document.getElementById("customer-location-map");
+const customerLatInput = document.getElementById("customer-lat");
+const customerLngInput = document.getElementById("customer-lng");
+
+if (pinLocationButton) {
+  pinLocationButton.addEventListener("click", () => {
+    if (!navigator.geolocation) {
+      customerLocationStatus.textContent =
+        "GPS is not supported by this browser.";
+      return;
+    }
+
+    customerLocationStatus.textContent =
+      "Getting your location... Please allow GPS access.";
+
+    pinLocationButton.disabled = true;
+
+    navigator.geolocation.getCurrentPosition(
+      position => {
+        const lat = position.coords.latitude;
+        const lng = position.coords.longitude;
+
+        customerLatInput.value = lat;
+        customerLngInput.value = lng;
+
+        customerLocationStatus.textContent =
+          "Location pinned successfully!";
+
+        customerLocationMap.style.display = "block";
+
+        if (!customerMap) {
+          customerMap = L.map("customer-location-map").setView(
+            [lat, lng],
+            16
+          );
+
+          L.tileLayer(
+            "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+            {
+              attribution: "&copy; OpenStreetMap contributors"
+            }
+          ).addTo(customerMap);
+        } else {
+          customerMap.setView([lat, lng], 16);
+        }
+
+        if (!customerMarker) {
+          customerMarker = L.marker([lat, lng]).addTo(customerMap);
+        } else {
+          customerMarker.setLatLng([lat, lng]);
+        }
+
+        customerMarker.bindPopup("Your delivery location").openPopup();
+
+        setTimeout(() => {
+          customerMap.invalidateSize();
+        }, 300);
+
+        pinLocationButton.disabled = false;
+        pinLocationButton.textContent = "📍 Update My Location";
+      },
+      error => {
+        if (error.code === 1) {
+          customerLocationStatus.textContent =
+            "Location permission denied. Please allow location access.";
+        } else if (error.code === 2) {
+          customerLocationStatus.textContent =
+            "Your location is unavailable. Please try again.";
+        } else {
+          customerLocationStatus.textContent =
+            "GPS timed out. Please try again.";
+        }
+
+        pinLocationButton.disabled = false;
+      },
+      {
+        enableHighAccuracy: true,
+        timeout: 20000,
+        maximumAge: 0
+      }
+    );
+  });
+}
+
 function calculateOrder() {
   const values = getOrderValues();
 
