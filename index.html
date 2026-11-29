@@ -274,6 +274,24 @@
           name="address"
           placeholder="Barangay, sitio, landmark..."
         >
+        
+        <div id="customer-location-section" style="margin:15px 0;">
+          <button type="button" id="pin-customer-location">
+            📍 Pin My Location
+          </button>
+
+          <p id="customer-location-status">
+            No location pinned yet.
+          </p>
+
+          <div
+            id="customer-location-map"
+            style="height:300px; width:100%; border-radius:12px; display:none;"
+          ></div>
+
+          <input type="hidden" id="customer-lat" name="customerLat">
+          <input type="hidden" id="customer-lng" name="customerLng">
+        </div>
 
         <label>Payment Method</label>
         <select name="payment" required>
