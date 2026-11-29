@@ -1,14 +1,21 @@
-/* AQUATRACK - BLUE SHOPPING STYLE */
+
+/* =========================================
+   AQUATRACK - PROFESSIONAL UI DESIGN
+========================================= */
 
 :root {
-  --blue: #1688e8;
-  --dark-blue: #075985;
-  --light-blue: #eaf6ff;
-  --bg: #f5f7fa;
-  --white: #ffffff;
-  --text: #333333;
-  --muted: #777777;
-  --border: #e5eaf0;
+  --primary: #087eb5;
+  --primary-dark: #075985;
+  --primary-light: #eaf6ff;
+  --accent: #06b6d4;
+  --bg: #f4f8fc;
+  --surface: #ffffff;
+  --text: #183247;
+  --muted: #64748b;
+  --border: #e2eaf2;
+  --success: #15803d;
+  --radius: 18px;
+  --shadow: 0 8px 28px rgba(15, 60, 100, .07);
 }
 
 * {
@@ -17,334 +24,391 @@
 
 body {
   margin: 0;
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: Inter, "Segoe UI", Arial, sans-serif;
   background: var(--bg);
   color: var(--text);
+  line-height: 1.6;
 }
 
-.hidden {
-  display: none !important;
+body::selection {
+  background: #bfe8ff;
 }
 
-/* HEADER */
-
-.header {
-  background: linear-gradient(120deg, #0879d9, #27b4f2);
+header {
+  position: relative;
+  background: linear-gradient(135deg, #075985, #0891b2, #38bdf8);
+  padding: 36px 20px;
   color: white;
-  padding: 22px 6%;
-  box-shadow: 0 3px 12px rgba(0, 100, 200, .15);
+  text-align: center;
+  box-shadow: 0 5px 20px rgba(8, 126, 181, .15);
 }
 
-.header h1 {
-  margin: 0;
-  font-size: 28px;
+header h1 {
+  font-size: 34px;
   font-weight: 800;
+  letter-spacing: -1px;
+  margin: 0;
 }
 
-.header p {
-  margin: 6px 0 0;
-  color: #eaf8ff;
+header p {
+  margin: 5px 0 0;
+  opacity: .9;
+  font-size: 15px;
 }
 
-/* MAIN LAYOUT */
-
-#auth-view,
-#customer-view,
-#admin-view {
-  max-width: 1200px;
-  margin: 25px auto;
-  padding: 0 18px;
+main {
+  width: min(1100px, 94%);
+  margin: 35px auto;
 }
 
-.panel {
-  background: white;
-  padding: 24px;
-  border-radius: 12px;
-  border: 1px solid var(--border);
-  box-shadow: 0 3px 12px rgba(0, 0, 0, .04);
+section#auth-view,
+section#customer-view,
+section#admin-view {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  padding: 0;
+}
+
+h2 {
+  font-size: 26px;
+  letter-spacing: -.5px;
+  color: var(--primary-dark);
   margin-bottom: 20px;
 }
 
-/* LOGIN */
-
-.auth-container {
-  max-width: 480px !important;
-  margin: 45px auto !important;
+h3 {
+  color: var(--text);
+  margin-top: 0;
 }
 
-.auth-container .panel {
-  padding: 30px;
-  border-radius: 16px;
+h4 {
+  margin-bottom: 6px;
 }
 
-.tabs {
-  display: flex;
-  gap: 12px;
-  margin-bottom: 25px;
-  border-bottom: 2px solid #edf2f7;
+.panel,
+section .panel,
+#auth-view > div,
+#customer-view > div,
+#admin-view > div {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 26px;
+  margin: 20px 0;
+  box-shadow: var(--shadow);
 }
 
-.tab {
-  background: none;
-  color: #888;
-  border: none;
-  padding: 13px 20px;
-  cursor: pointer;
-  font-size: 16px;
-  font-weight: bold;
-}
-
-.tab.active {
-  color: var(--blue);
-  border-bottom: 3px solid var(--blue);
-}
-
-form h2 {
-  color: var(--dark-blue);
+form {
+  width: 100%;
 }
 
 label {
   display: block;
-  margin: 14px 0 7px;
-  font-weight: 600;
   font-size: 14px;
+  font-weight: 650;
+  color: #334e68;
+  margin: 18px 0 6px;
 }
 
 input,
-select {
+select,
+textarea {
   width: 100%;
-  padding: 12px 14px;
-  border: 1px solid #d9e2ec;
-  border-radius: 8px;
+  padding: 13px 15px;
+  margin: 5px 0;
   font-size: 15px;
-  background: white;
+  color: var(--text);
+  background: #fff;
+  border: 1px solid #d8e3ee;
+  border-radius: 11px;
   outline: none;
+  transition: border .2s, box-shadow .2s;
 }
 
 input:focus,
-select:focus {
-  border-color: var(--blue);
-  box-shadow: 0 0 0 3px rgba(22, 136, 232, .10);
+select:focus,
+textarea:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(6, 182, 212, .12);
 }
 
-/* BUTTONS */
+input[type="number"] {
+  appearance: textfield;
+}
 
 button {
-  cursor: pointer;
-}
-
-form button,
-#logout-btn,
-#logout-admin-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   width: 100%;
-  margin-top: 20px;
-  background: var(--blue);
-  color: white;
-  padding: 14px;
+  padding: 14px 18px;
+  margin: 12px 0 0;
   border: none;
-  border-radius: 8px;
-  font-size: 16px;
-  font-weight: bold;
-  transition: .2s;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #087eb5, #0ea5e9);
+  color: white;
+  font-weight: 700;
+  font-size: 15px;
+  cursor: pointer;
+  transition: transform .2s, box-shadow .2s;
+  box-shadow: 0 4px 12px rgba(8, 126, 181, .16);
 }
 
-form button:hover,
-#logout-btn:hover,
-#logout-admin-btn:hover {
-  background: var(--dark-blue);
+button:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 7px 18px rgba(8, 126, 181, .22);
 }
 
-/* CUSTOMER SHOPPING AREA */
-
-#customer-view h2 {
-  color: var(--dark-blue);
+button:active {
+  transform: scale(.98);
 }
 
-#customer-view h3,
-#admin-view h3 {
-  color: var(--dark-blue);
-  margin-top: 28px;
-}
-
-/* PRODUCT CARDS */
-
-.water-products {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 18px;
-  margin: 20px 0;
+button:disabled {
+  opacity: .5;
+  cursor: not-allowed;
 }
 
 .water-card {
-  background: white;
-  border-radius: 12px;
-  border: 1px solid #e3edf7;
-  padding: 14px;
-  transition: .2s;
-  overflow: hidden;
-}
-
-.water-card:hover {
-  border-color: var(--blue);
-  box-shadow: 0 6px 18px rgba(22, 136, 232, .12);
-  transform: translateY(-3px);
-}
-
-.water-card img {
-  width: 100%;
-  height: 220px;
-  object-fit: cover;
-  border-radius: 9px;
+  background: linear-gradient(135deg, #f0f9ff, #ffffff);
+  border: 1px solid #d9efff;
+  border-radius: 15px;
+  padding: 22px;
+  margin: 15px 0;
 }
 
 .water-card h4 {
-  font-size: 17px;
-  margin: 14px 0 7px;
-  color: #333;
+  color: var(--primary-dark);
+  font-size: 18px;
 }
 
 .water-card p {
   color: var(--muted);
-  font-size: 14px;
 }
 
-.water-card span {
-  display: block;
-  color: #1688e8;
-  font-weight: bold;
+.water-card span,
+.water-card strong {
+  color: #0284c7;
   font-size: 18px;
-  margin-top: 12px;
+  font-weight: 800;
 }
 
-/* STATS */
+#order-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
 
-.stats-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-  gap: 15px;
+#order-form hr {
+  width: 100%;
+  border: none;
+  border-top: 1px solid var(--border);
   margin: 20px 0;
 }
 
-.stat-card {
-  background: linear-gradient(135deg, #eaf6ff, #ffffff);
-  border: 1px solid #d8edff;
-  padding: 20px;
+#water-total,
+#delivery-total {
+  font-weight: 700;
+  color: var(--primary-dark);
+}
+
+#order-total {
+  color: #0284c7;
+  font-size: 27px;
+  font-weight: 800;
+}
+
+.checkbox-label {
+  display: flex !important;
+  align-items: center;
+  gap: 10px;
+  padding: 14px;
+  background: var(--primary-light);
   border-radius: 12px;
 }
 
+.checkbox-label input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--primary);
+}
+
+.order-card,
+.customer-card {
+  border: 1px solid var(--border);
+  background: white;
+  padding: 23px;
+  border-radius: 16px;
+  margin: 16px 0;
+  box-shadow: 0 4px 15px rgba(15, 60, 100, .04);
+}
+
+.order-card p {
+  margin: 7px 0;
+}
+
+.order-card small {
+  display: block;
+  color: var(--muted);
+  margin-top: 12px;
+}
+
+.admin-order-card {
+  border-left: 4px solid var(--primary);
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+}
+
+.stat-card {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 24px 15px;
+  box-shadow: var(--shadow);
+  text-align: center;
+}
+
 .stat-card h3 {
-  font-size: 27px;
-  color: var(--blue);
-  margin: 0 0 8px;
+  font-size: 30px;
+  color: var(--primary);
+  margin: 0;
 }
 
 .stat-card p {
   color: var(--muted);
-  margin: 0;
+  margin-bottom: 0;
 }
 
-/* ORDERS */
-
-.order-card {
-  border: 1px solid #e3edf7;
-  background: white;
-  padding: 18px;
+.admin-actions {
+  background: #f8fbff;
   border-radius: 12px;
-  margin: 15px 0;
+  padding: 16px;
+  margin-top: 18px;
 }
 
-.order-card h4 {
-  color: var(--dark-blue);
-}
-
-.status {
-  display: inline-block;
-  padding: 7px 12px;
-  border-radius: 30px;
-  background: #eaf6ff;
-  color: #1688e8;
-  font-weight: bold;
-  font-size: 13px;
-}
-
-.status.Pending {
-  background: #fff7e6;
-  color: #d97706;
-}
-
-.status.Processing {
-  background: #e0f2fe;
-  color: #0284c7;
-}
-
-.status.Outfordelivery {
-  background: #ede9fe;
-  color: #7c3aed;
-}
-
-.status.Completed {
-  background: #dcfce7;
-  color: #15803d;
-}
-
-.status.Cancelled {
-  background: #fee2e2;
-  color: #dc2626;
-}
-
-/* ADMIN */
-
-#order-search {
-  margin-bottom: 12px;
-}
-
-#admin-orders,
-#customer-admin-list,
-#product-admin-list {
+.custom-fee-control {
+  background: #fff7ed;
+  border: 1px solid #fed7aa;
+  border-radius: 12px;
+  padding: 16px;
   margin-top: 15px;
 }
 
-/* TOAST */
+.delivery-message {
+  background: #ecfdf5;
+  border: 1px solid #bbf7d0;
+  color: #166534;
+  padding: 15px;
+  border-radius: 12px;
+  font-weight: 700;
+}
+
+#customer-orders,
+#admin-orders,
+#admin-customers {
+  margin-top: 20px;
+}
 
 #toast {
   position: fixed;
-  bottom: 25px;
+  bottom: 24px;
   left: 50%;
   transform: translateX(-50%);
-  background: #075985;
+  background: #163b56;
   color: white;
-  padding: 14px 20px;
-  border-radius: 10px;
+  padding: 15px 24px;
+  border-radius: 12px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, .15);
   z-index: 9999;
-  box-shadow: 0 5px 20px rgba(0, 0, 0, .2);
+  display: none;
+  width: max-content;
+  max-width: 90%;
 }
 
-/* MOBILE */
+#toast.show {
+  display: block;
+}
 
-@media (max-width: 768px) {
-  .water-products {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+footer {
+  padding: 28px;
+  text-align: center;
+  color: var(--muted);
+  background: white;
+  border-top: 1px solid var(--border);
+  font-size: 14px;
+}
+
+hr {
+  border-color: var(--border);
+}
+
+/* LOGIN AND REGISTER */
+
+#auth-view .panel {
+  max-width: 550px;
+  margin: 20px auto;
+}
+
+#auth-view h2 {
+  text-align: center;
+}
+
+/* MOBILE RESPONSIVENESS */
+
+@media (max-width: 800px) {
+  .stats {
+    grid-template-columns: repeat(2, 1fr);
   }
 
-  .water-card img {
-    height: 160px;
+  main {
+    width: 94%;
+    margin: 20px auto;
   }
 
-  .header {
-    padding: 18px;
+  header {
+    padding: 28px 16px;
   }
 
-  .panel {
-    padding: 18px;
+  header h1 {
+    font-size: 28px;
+  }
+
+  .panel,
+  #auth-view > div,
+  #customer-view > div,
+  #admin-view > div {
+    padding: 19px;
   }
 }
 
 @media (max-width: 480px) {
-  .water-products {
-    grid-template-columns: 1fr;
+  .stats {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
   }
 
-  .auth-container .panel {
-    padding: 20px;
+  .stat-card {
+    padding: 16px 10px;
+  }
+
+  .stat-card h3 {
+    font-size: 24px;
+  }
+
+  h2 {
+    font-size: 22px;
+  }
+
+  input,
+  select {
+    font-size: 14px;
+  }
+
+  .order-card {
+    padding: 16px;
   }
 }
