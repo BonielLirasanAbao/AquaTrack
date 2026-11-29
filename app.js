@@ -394,6 +394,14 @@ async function submitOrder(event) {
       orderType: order.orderType,
       deliveryArea: order.area,
       address: order.orderType === "Delivery" ? order.address : "Store Pickup",
+      
+      customerLat: order.orderType === "Delivery" && document.getElementById("customer-lat")?.value
+        ? Number(document.getElementById("customer-lat").value)
+        : null,
+
+      customerLng: order.orderType === "Delivery" && document.getElementById("customer-lng")?.value
+        ? Number(document.getElementById("customer-lng").value)
+        : null,
 
       payment: order.payment,
 
