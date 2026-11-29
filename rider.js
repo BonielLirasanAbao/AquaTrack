@@ -76,6 +76,82 @@ function showCustomerDestination(order) {
     return;
   }
 
+  
+/* LOAD ORDERS ASSIGNED TO THIS RIDER */
+let riderOrdersListener = null;
+
+function listenToRiderOrders(riderUid) {
+  const ordersContainer = document.getElementById("rider-orders");
+
+  if (!ordersContainer) return;
+
+  // Stop previous listener if there is one
+  if (riderOrdersListener) {
+    riderOrdersListener();
+  }
+
+  ordersContainer.textContent = "Loading assigned orders...";
+
+  const riderOrdersQuery = query(
+    collection(db, "orders"),
+    where("assignedRiderId", "==", riderUid)
+  );
+
+  riderOrdersListener = onSnapshot(
+    riderOrdersQuery,
+    snapshot => {
+      ordersContainer.replaceChildren();
+
+      if (snapshot.empty) {
+        ordersContainer.textContent =
+          "No orders assigned to you yet.";
+        return;
+      }
+
+      snapshot.forEach(orderDocument => {
+        const order = {
+          id: orderDocument.id,
+          ...orderDocument.data()
+        };
+
+        const card = document.createElement("div");
+        card.style.border = "1px solid #ddd";
+        card.style.borderRadius = "12px";
+        card.style.padding = "15px";
+        card.style.marginBottom = "12px";
+
+        const customer = document.createElement("h3");
+        customer.textContent =
+          order.customerName || "Customer";
+
+        const address = document.createElement("p");
+        address.textContent =
+          "Address: " + (order.address || "No address provided");
+
+        const status = document.createElement("p");
+        status.textContent =
+          "Status: " + (order.status || "Unknown");
+
+        const locationButton = document.createElement("button");
+        locationButton.type = "button";
+        locationButton.textContent = "View Customer Location";
+
+        locationButton.addEventListener("click", () => {
+          showCustomerDestination(order);
+        });
+
+        card.append(customer, address, status, locationButton);
+        ordersContainer.appendChild(card);
+      });
+    },
+    error => {
+      console.error("Rider orders error:", error);
+      ordersContainer.textContent =
+        "Unable to load assigned orders. Please check your access.";
+    }
+  );
+}
+
   const destination = [order.customerLat, order.customerLng];
 
   if (!customerDestinationMarker) {
@@ -132,6 +208,8 @@ onAuthStateChanged(auth, async user => {
 
     welcome.textContent = "Welcome, " +
       (userDoc.data().name || user.email);
+   
+    listenToRiderOrders(user.uid);
 
   } catch (error) {
     console.error(error);
