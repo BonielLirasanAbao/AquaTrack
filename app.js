@@ -338,6 +338,70 @@ async function submitOrder(event) {
 // CUSTOMER ORDERS
 // ------------------------------------
 
+// ------------------------------------
+// AQUATRACK LIVE DELIVERY MAP
+// ------------------------------------
+
+let deliveryMap = null;
+let riderMarker = null;
+let trackingListener = null;
+
+function initDeliveryMap() {
+  const mapContainer = document.getElementById("delivery-map");
+  if (!mapContainer || !window.L) return;
+
+  if (deliveryMap) {
+    deliveryMap.invalidateSize();
+    return;
+  }
+
+  deliveryMap = L.map("delivery-map").setView([8.95, 124.78], 11);
+
+  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    attribution: "&copy; OpenStreetMap contributors"
+  }).addTo(deliveryMap);
+}
+
+function showRiderLocation(order) {
+  const panel = document.getElementById("tracking-panel");
+  const status = document.getElementById("tracking-status");
+
+  if (!panel || !status) return;
+
+  if (order.status !== "Out for Delivery") {
+    panel.style.display = "none";
+    return;
+  }
+
+  panel.style.display = "";
+
+  initDeliveryMap();
+
+  if (!deliveryMap) return;
+
+  if (
+    typeof order.riderLat !== "number" ||
+    typeof order.riderLng !== "number"
+  ) {
+    status.textContent = "Waiting for rider location...";
+    return;
+  }
+
+  const position = [order.riderLat, order.riderLng];
+
+  status.textContent = "Your water is on the way!";
+
+  if (!riderMarker) {
+    riderMarker = L.marker(position).addTo(deliveryMap);
+  } else {
+    riderMarker.setLatLng(position);
+  }
+
+  riderMarker.bindPopup("Your delivery rider");
+
+  deliveryMap.setView(position, 15);
+}
+
 function listenToCustomerOrders(uid) {
   if (customerOrderListener) {
     customerOrderListener();
@@ -394,6 +458,19 @@ function renderCustomerOrders(orders) {
       <small>${dateText(order.createdAt)}</small>
     </div>
   `).join("");
+
+    // LIVE DELIVERY TRACKING
+  const trackingOrder = orders.find(
+    order => order.status === "Out for Delivery"
+  );
+
+  const trackingPanel = document.getElementById("tracking-panel");
+
+  if (trackingOrder) {
+    showRiderLocation(trackingOrder);
+  } else if (trackingPanel) {
+    trackingPanel.style.display = "none";
+  }
 }
 
 // ------------------------------------
