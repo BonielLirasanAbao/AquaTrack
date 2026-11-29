@@ -1,0 +1,85 @@
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
+
+import {
+  getAuth,
+  signInWithEmailAndPassword,
+  signOut,
+  onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+
+import {
+  getFirestore,
+  doc,
+  getDoc
+} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyB_ob4H4sPagwhRR39WfdrCqWI-iklx4Hu4",
+  authDomain: "aquatrack-98c27.firebaseapp.com",
+  projectId: "aquatrack-98c27",
+  storageBucket: "aquatrack-98c27.firebasestorage.app",
+  messagingSenderId: "12171925372",
+  appId: "1:71925372:web:814a9d3786f03f90dbf6f9"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+const loginPanel = document.getElementById("rider-login");
+const dashboard = document.getElementById("rider-dashboard");
+
+const emailInput = document.getElementById("rider-email");
+const passwordInput = document.getElementById("rider-password");
+const loginButton = document.getElementById("rider-login-btn");
+const welcome = document.getElementById("rider-welcome");
+
+loginButton.addEventListener("click", async () => {
+  const email = emailInput.value.trim();
+  const password = passwordInput.value;
+
+  if (!email || !password) {
+    alert("Please enter your email and password.");
+    return;
+  }
+
+  try {
+    await signInWithEmailAndPassword(auth, email, password);
+  } catch (error) {
+    alert("Login failed: " + error.message);
+  }
+});
+
+onAuthStateChanged(auth, async user => {
+  if (!user) {
+    loginPanel.style.display = "";
+    dashboard.style.display = "none";
+    return;
+  }
+
+  try {
+    const userDoc = await getDoc(doc(db, "users", user.uid));
+
+    if (!userDoc.exists() || userDoc.data().role !== "rider") {
+      alert("This account is not registered as a Rider.");
+
+      await signOut(auth);
+      return;
+    }
+
+    loginPanel.style.display = "none";
+    dashboard.style.display = "";
+
+    welcome.textContent = "Welcome, " +
+      (userDoc.data().name || user.email);
+
+  } catch (error) {
+    console.error(error);
+    alert("Unable to verify Rider account.");
+    await signOut(auth);
+  }
+});
+
+document.getElementById("rider-logout").addEventListener("click", async () => {
+  await signOut(auth);
+});
