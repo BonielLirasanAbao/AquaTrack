@@ -70,6 +70,110 @@ function initRiderCustomerMap() {
 }
 
 
+/* RIDER LIVE GPS SHARING */
+let riderGpsWatchId = null;
+
+const startGpsButton = document.getElementById("start-rider-gps");
+const stopGpsButton = document.getElementById("stop-rider-gps");
+const riderGpsStatus = document.getElementById("rider-status");
+
+function updateRiderGpsButtons(isSharing) {
+  if (startGpsButton) {
+    startGpsButton.style.display = isSharing ? "none" : "block";
+  }
+
+  if (stopGpsButton) {
+    stopGpsButton.style.display = isSharing ? "block" : "none";
+  }
+}
+
+function startRiderGpsSharing() {
+  const currentRider = auth.currentUser;
+
+  if (!currentRider) {
+    riderGpsStatus.textContent = "Please log in first.";
+    return;
+  }
+
+  if (!navigator.geolocation) {
+    riderGpsStatus.textContent =
+      "GPS is not supported by this browser.";
+    return;
+  }
+
+  if (riderGpsWatchId !== null) {
+    return;
+  }
+
+  riderGpsStatus.textContent =
+    "Getting your GPS location...";
+
+  riderGpsWatchId = navigator.geolocation.watchPosition(
+    async position => {
+      const lat = position.coords.latitude;
+      const lng = position.coords.longitude;
+
+      try {
+        await setDoc(
+          doc(db, "riderLocations", currentRider.uid),
+          {
+            riderId: currentRider.uid,
+            lat: lat,
+            lng: lng,
+            updatedAt: serverTimestamp()
+          },
+          { merge: true }
+        );
+
+        riderGpsStatus.textContent =
+          "GPS sharing is active. Your location is updating.";
+
+        updateRiderGpsButtons(true);
+
+      } catch (error) {
+        console.error("Rider GPS save error:", error);
+
+        riderGpsStatus.textContent =
+          "Unable to save GPS location. Check your permissions.";
+      }
+    },
+
+    error => {
+      console.error("Rider GPS error:", error);
+
+      riderGpsStatus.textContent =
+        "Unable to get your location. Please check GPS permission.";
+
+      stopRiderGpsSharing();
+    },
+
+    {
+      enableHighAccuracy: true,
+      maximumAge: 5000,
+      timeout: 20000
+    }
+  );
+}
+
+function stopRiderGpsSharing() {
+  if (riderGpsWatchId !== null) {
+    navigator.geolocation.clearWatch(riderGpsWatchId);
+    riderGpsWatchId = null;
+  }
+
+  riderGpsStatus.textContent = "GPS sharing stopped.";
+  updateRiderGpsButtons(false);
+}
+
+if (startGpsButton) {
+  startGpsButton.addEventListener("click", startRiderGpsSharing);
+}
+
+if (stopGpsButton) {
+  stopGpsButton.addEventListener("click", stopRiderGpsSharing);
+}
+
+
 /* SHOW CUSTOMER GPS LOCATION */
 function showCustomerDestination(order) {
   const status = document.getElementById("rider-status");
@@ -254,15 +358,20 @@ loginButton.addEventListener("click", async () => {
 /* CHECK RIDER AUTHENTICATION */
 onAuthStateChanged(auth, async user => {
   if (!user) {
-    if (riderOrdersListener) {
-      riderOrdersListener();
-      riderOrdersListener = null;
-    }
 
-    loginPanel.style.display = "";
-    dashboard.style.display = "none";
-    return;
+  // STOP GPS IF USER IS LOGGED OUT
+  stopRiderGpsSharing();
+
+  if (riderOrdersListener) {
+    riderOrdersListener();
+    riderOrdersListener = null;
   }
+
+  loginPanel.style.display = "";
+  dashboard.style.display = "none";
+
+  return;
+}
 
   try {
     const userDoc = await getDoc(doc(db, "users", user.uid));
@@ -274,13 +383,16 @@ onAuthStateChanged(auth, async user => {
       return;
     }
 
-    loginPanel.style.display = "none";
-    dashboard.style.display = "";
+   loginPanel.style.display = "none";
+dashboard.style.display = "";
 
-    welcome.textContent = "Welcome, " +
-      (userDoc.data().name || user.email);
+welcome.textContent = "Welcome, " +
+  (userDoc.data().name || user.email);
 
-    listenToRiderOrders(user.uid);
+// SHOW START GPS BUTTON AFTER RIDER LOGIN
+updateRiderGpsButtons(false);
+
+listenToRiderOrders(user.uid);
 
   } catch (error) {
     console.error(error);
@@ -292,10 +404,16 @@ onAuthStateChanged(auth, async user => {
 
 /* RIDER LOGOUT */
 document.getElementById("rider-logout").addEventListener("click", async () => {
+
+  // STOP GPS SHARING
+  stopRiderGpsSharing();
+
+  // STOP ORDERS LISTENER
   if (riderOrdersListener) {
     riderOrdersListener();
     riderOrdersListener = null;
   }
 
+  // LOG OUT RIDER
   await signOut(auth);
 });
