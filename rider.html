@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AquaTrack Rider</title>
+
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+  <style>
+    .rider-container {
+      max-width: 480px;
+      margin: 30px auto;
+      padding: 20px;
+    }
+
+    #rider-map {
+      height: 300px;
+      width: 100%;
+      border-radius: 12px;
+      margin-top: 15px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="rider-container">
+    <h1>AquaTrack Rider</h1>
+    <p>Rider Delivery Portal</p>
+
+    <div id="rider-login">
+      <input id="rider-email" type="email" placeholder="Rider email">
+      <input id="rider-password" type="password" placeholder="Password">
+
+      <button id="rider-login-btn">Login</button>
+    </div>
+
+    <div id="rider-dashboard" style="display:none">
+      <p id="rider-welcome"></p>
+
+      <div id="rider-orders"></div>
+
+      <button id="start-rider-gps" style="display:none">
+        Start Sharing Location
+      </button>
+
+      <button id="stop-rider-gps" style="display:none">
+        Stop Sharing Location
+      </button>
+
+      <p id="rider-status">Not sharing location.</p>
+
+      <div id="rider-map"></div>
+
+      <button id="rider-logout">Logout</button>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script type="module" src="rider.js"></script>
+
+</body>
+</html>
