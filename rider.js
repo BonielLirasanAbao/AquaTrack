@@ -34,6 +34,60 @@ const passwordInput = document.getElementById("rider-password");
 const loginButton = document.getElementById("rider-login-btn");
 const welcome = document.getElementById("rider-welcome");
 
+
+/* RIDER CUSTOMER DESTINATION MAP */
+let riderCustomerMap = null;
+let customerDestinationMarker = null;
+
+function initRiderCustomerMap() {
+  const mapElement = document.getElementById("rider-map");
+
+  if (!mapElement || !window.L) return;
+
+  if (riderCustomerMap) {
+    riderCustomerMap.invalidateSize();
+    return;
+  }
+
+  riderCustomerMap = L.map("rider-map").setView([8.95, 124.78], 11);
+
+  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    attribution: "&copy; OpenStreetMap contributors"
+  }).addTo(riderCustomerMap);
+}
+
+function showCustomerDestination(order) {
+  initRiderCustomerMap();
+
+  if (!riderCustomerMap) return;
+
+  if (
+    typeof order.customerLat !== "number" ||
+    typeof order.customerLng !== "number"
+  ) {
+    document.getElementById("rider-status").textContent =
+      "This order has no customer GPS pin yet.";
+    return;
+  }
+
+  const destination = [order.customerLat, order.customerLng];
+
+  if (!customerDestinationMarker) {
+    customerDestinationMarker = L.marker(destination).addTo(riderCustomerMap);
+  } else {
+    customerDestinationMarker.setLatLng(destination);
+  }
+
+  customerDestinationMarker
+    .bindPopup("Customer delivery location")
+    .openPopup();
+
+  riderCustomerMap.setView(destination, 16);
+
+  document.getElementById("rider-status").textContent =
+    "Customer destination pinned on map.";
+}
+
 loginButton.addEventListener("click", async () => {
   const email = emailInput.value.trim();
   const password = passwordInput.value;
