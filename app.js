@@ -519,6 +519,63 @@ function updateAdminStats(orders) {
   if (totalElement) totalElement.textContent = orders.length;
 }
 
+// ------------------------------------
+// RIDER GPS SHARING
+// ------------------------------------
+
+let riderWatchId = null;
+let activeTrackingOrder = null;
+
+function startRiderTracking(orderId) {
+  if (!navigator.geolocation) {
+    showToast("GPS is not supported on this device.");
+    return;
+  }
+
+  if (riderWatchId !== null) {
+    navigator.geolocation.clearWatch(riderWatchId);
+    riderWatchId = null;
+  }
+
+  activeTrackingOrder = orderId;
+
+  showToast("Starting rider location sharing...");
+
+  riderWatchId = navigator.geolocation.watchPosition(
+    async position => {
+      try {
+        await updateDoc(doc(db, "orders", orderId), {
+          riderLat: position.coords.latitude,
+          riderLng: position.coords.longitude,
+          riderLocationUpdatedAt: serverTimestamp()
+        });
+      } catch (error) {
+        console.error(error);
+        showToast("Unable to update rider location.");
+      }
+    },
+    error => {
+      console.error(error);
+      showToast("Please allow location access on your device.");
+    },
+    {
+      enableHighAccuracy: true,
+      maximumAge: 5000,
+      timeout: 15000
+    }
+  );
+}
+
+function stopRiderTracking() {
+  if (riderWatchId !== null) {
+    navigator.geolocation.clearWatch(riderWatchId);
+    riderWatchId = null;
+  }
+
+  activeTrackingOrder = null;
+  showToast("Location sharing stopped.");
+}
+
 function renderAdminOrders(orders) {
   const container = $("#admin-orders");
   if (!container) return;
@@ -583,6 +640,14 @@ function renderAdminOrders(orders) {
         </button>
 
         ${
+          order.status === "Out for Delivery"
+            ? `<button class="start-tracking-btn" data-order-id="${order.id}">
+               Share Rider Location
+              </button>`
+            : ""
+        }
+
+        ${
           order.deliveryArea === "Custom" && order.orderType === "Delivery"
             ? `
               <div class="custom-fee-control">
@@ -626,6 +691,14 @@ function renderAdminOrders(orders) {
     });
   });
 
+  // RIDER TRACKING BUTTON
+$$(".start-tracking-btn").forEach(button => {
+  button.addEventListener("click", () => {
+    const orderId = button.dataset.orderId;
+    startRiderTracking(orderId);
+  });
+});
+  
   // CUSTOM DELIVERY FEE
   $$(".set-fee-btn").forEach(button => {
     button.addEventListener("click", async () => {
