@@ -1,3 +1,4 @@
+
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
 
 import {
@@ -6,7 +7,6 @@ import {
   signOut,
   onAuthStateChanged
 } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
-
 
 import {
   getFirestore,
@@ -19,6 +19,7 @@ import {
 } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 
 
+/* FIREBASE CONFIG */
 const firebaseConfig = {
   apiKey: "AIzaSyB_ob4H4sPagwhRR39WfdrCqWI-iklx4Hu4",
   authDomain: "aquatrack-98c27.firebaseapp.com",
@@ -28,10 +29,14 @@ const firebaseConfig = {
   appId: "1:71925372:web:814a9d3786f03f90dbf6f9"
 };
 
+
+/* INITIALIZE FIREBASE */
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
 
+
+/* HTML ELEMENTS */
 const loginPanel = document.getElementById("rider-login");
 const dashboard = document.getElementById("rider-dashboard");
 
@@ -62,21 +67,56 @@ function initRiderCustomerMap() {
   }).addTo(riderCustomerMap);
 }
 
-function showCustomerDestination(order) {
-  initRiderCustomerMap();
 
-  if (!riderCustomerMap) return;
+/* SHOW CUSTOMER GPS LOCATION */
+function showCustomerDestination(order) {
+  const status = document.getElementById("rider-status");
 
   if (
     typeof order.customerLat !== "number" ||
     typeof order.customerLng !== "number"
   ) {
-    document.getElementById("rider-status").textContent =
-      "This order has no customer GPS pin yet.";
+    if (status) {
+      status.textContent =
+        "This order has no customer GPS pin yet.";
+    }
     return;
   }
 
-  
+  initRiderCustomerMap();
+
+  if (!riderCustomerMap) {
+    if (status) {
+      status.textContent = "Map is unavailable. Please refresh the page.";
+    }
+    return;
+  }
+
+  const destination = [order.customerLat, order.customerLng];
+
+  if (!customerDestinationMarker) {
+    customerDestinationMarker = L.marker(destination)
+      .addTo(riderCustomerMap);
+  } else {
+    customerDestinationMarker.setLatLng(destination);
+  }
+
+  customerDestinationMarker
+    .bindPopup("Customer delivery location")
+    .openPopup();
+
+  riderCustomerMap.setView(destination, 16);
+
+  if (status) {
+    status.textContent = "Customer destination pinned on map.";
+  }
+
+  setTimeout(() => {
+    riderCustomerMap.invalidateSize();
+  }, 300);
+}
+
+
 /* LOAD ORDERS ASSIGNED TO THIS RIDER */
 let riderOrdersListener = null;
 
@@ -85,7 +125,6 @@ function listenToRiderOrders(riderUid) {
 
   if (!ordersContainer) return;
 
-  // Stop previous listener if there is one
   if (riderOrdersListener) {
     riderOrdersListener();
   }
@@ -99,6 +138,7 @@ function listenToRiderOrders(riderUid) {
 
   riderOrdersListener = onSnapshot(
     riderOrdersQuery,
+
     snapshot => {
       ordersContainer.replaceChildren();
 
@@ -115,10 +155,7 @@ function listenToRiderOrders(riderUid) {
         };
 
         const card = document.createElement("div");
-        card.style.border = "1px solid #ddd";
-        card.style.borderRadius = "12px";
-        card.style.padding = "15px";
-        card.style.marginBottom = "12px";
+        card.className = "rider-order-card";
 
         const customer = document.createElement("h3");
         customer.textContent =
@@ -134,42 +171,35 @@ function listenToRiderOrders(riderUid) {
 
         const locationButton = document.createElement("button");
         locationButton.type = "button";
+        locationButton.className = "rider-primary-btn";
         locationButton.textContent = "View Customer Location";
 
         locationButton.addEventListener("click", () => {
           showCustomerDestination(order);
         });
 
-        card.append(customer, address, status, locationButton);
+        card.append(
+          customer,
+          address,
+          status,
+          locationButton
+        );
+
         ordersContainer.appendChild(card);
       });
     },
+
     error => {
       console.error("Rider orders error:", error);
+
       ordersContainer.textContent =
         "Unable to load assigned orders. Please check your access.";
     }
   );
 }
 
-  const destination = [order.customerLat, order.customerLng];
 
-  if (!customerDestinationMarker) {
-    customerDestinationMarker = L.marker(destination).addTo(riderCustomerMap);
-  } else {
-    customerDestinationMarker.setLatLng(destination);
-  }
-
-  customerDestinationMarker
-    .bindPopup("Customer delivery location")
-    .openPopup();
-
-  riderCustomerMap.setView(destination, 16);
-
-  document.getElementById("rider-status").textContent =
-    "Customer destination pinned on map.";
-}
-
+/* RIDER LOGIN */
 loginButton.addEventListener("click", async () => {
   const email = emailInput.value.trim();
   const password = passwordInput.value;
@@ -186,8 +216,15 @@ loginButton.addEventListener("click", async () => {
   }
 });
 
+
+/* CHECK RIDER AUTHENTICATION */
 onAuthStateChanged(auth, async user => {
   if (!user) {
+    if (riderOrdersListener) {
+      riderOrdersListener();
+      riderOrdersListener = null;
+    }
+
     loginPanel.style.display = "";
     dashboard.style.display = "none";
     return;
@@ -208,7 +245,7 @@ onAuthStateChanged(auth, async user => {
 
     welcome.textContent = "Welcome, " +
       (userDoc.data().name || user.email);
-   
+
     listenToRiderOrders(user.uid);
 
   } catch (error) {
@@ -218,6 +255,13 @@ onAuthStateChanged(auth, async user => {
   }
 });
 
+
+/* RIDER LOGOUT */
 document.getElementById("rider-logout").addEventListener("click", async () => {
+  if (riderOrdersListener) {
+    riderOrdersListener();
+    riderOrdersListener = null;
+  }
+
   await signOut(auth);
 });
