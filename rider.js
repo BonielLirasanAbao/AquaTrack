@@ -142,6 +142,38 @@ function listenToRiderOrders(riderUid) {
     snapshot => {
       ordersContainer.replaceChildren();
 
+      // UPDATE DELIVERY SUMMARY CARDS
+const assignedCount = snapshot.size;
+
+const completedCount = snapshot.docs.filter(orderDoc => {
+  const status = String(orderDoc.data().status || "").toLowerCase();
+
+  return status === "completed" || status === "delivered";
+}).length;
+
+const pendingCount = snapshot.docs.filter(orderDoc => {
+  const status = String(orderDoc.data().status || "").toLowerCase();
+
+  return status === "pending";
+}).length;
+
+// DISPLAY SUMMARY
+const assignedElement = document.getElementById("assigned-count");
+const pendingElement = document.getElementById("pending-count");
+const completedElement = document.getElementById("completed-count");
+
+if (assignedElement) {
+  assignedElement.textContent = assignedCount;
+}
+
+if (pendingElement) {
+  pendingElement.textContent = pendingCount;
+}
+
+if (completedElement) {
+  completedElement.textContent = completedCount;
+}
+
       if (snapshot.empty) {
         ordersContainer.textContent =
           "No orders assigned to you yet.";
